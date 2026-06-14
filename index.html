@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>ここなちゃんとじゃんけん</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pink:     #FFB7C5;
+      --pink-d:   #C47A9B;
+      --mint:     #B5EAD7;
+      --lavender: #C7CEEA;
+      --cream:    #FFF9F0;
+      --peach:    #FFDAC1;
+      --text:     #6B5B6E;
+      --shadow:   rgba(180, 150, 170, 0.22);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+    }
+
+    body {
+      font-family: 'M PLUS Rounded 1c', 'Hiragino Maru Gothic Pro', sans-serif;
+      background-color: var(--cream);
+      background-image:
+        radial-gradient(circle at 20% 20%, rgba(255, 183, 197, 0.18) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(181, 234, 215, 0.18) 0%, transparent 50%),
+        radial-gradient(circle at 60% 10%, rgba(199, 206, 234, 0.15) 0%, transparent 40%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ---- 背景デコ ---- */
+    .bg-deco {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+
+    .bg-deco span {
+      position: absolute;
+      font-size: 1.6rem;
+      opacity: 0.09;
+      animation: float-deco 8s ease-in-out infinite;
+    }
+
+    .bg-deco span:nth-child(1)  { top:  5%; left:  8%; animation-delay: 0s;    animation-duration: 7s; }
+    .bg-deco span:nth-child(2)  { top: 12%; left: 85%; animation-delay: 1.5s;  animation-duration: 9s; }
+    .bg-deco span:nth-child(3)  { top: 45%; left:  3%; animation-delay: 0.8s;  animation-duration: 8s; }
+    .bg-deco span:nth-child(4)  { top: 70%; left: 90%; animation-delay: 2.2s;  animation-duration: 6s; }
+    .bg-deco span:nth-child(5)  { top: 88%; left: 15%; animation-delay: 3.1s;  animation-duration: 10s;}
+    .bg-deco span:nth-child(6)  { top: 30%; left: 92%; animation-delay: 0.3s;  animation-duration: 7s; }
+    .bg-deco span:nth-child(7)  { top: 60%; left: 50%; animation-delay: 4.0s;  animation-duration: 9s; }
+    .bg-deco span:nth-child(8)  { top: 20%; left: 40%; animation-delay: 2.7s;  animation-duration: 8s; }
+
+    @keyframes float-deco {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50%       { transform: translateY(-14px) rotate(10deg); }
+    }
+
+    /* ---- アプリ本体 ---- */
+    #app {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 460px;
+    }
+
+    section {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+      animation: screen-in 0.35s ease;
+    }
+
+    @keyframes screen-in {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ---- タイトル ---- */
+    .app-title {
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: var(--pink-d);
+      text-align: center;
+      line-height: 1.3;
+      letter-spacing: 0.03em;
+      text-shadow: 0 2px 8px rgba(196, 122, 155, 0.2);
+    }
+
+    .app-title .title-icon {
+      display: block;
+      font-size: 3rem;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.95rem;
+      color: var(--text);
+      font-weight: 700;
+      background: white;
+      padding: 8px 20px;
+      border-radius: 40px;
+      box-shadow: 0 2px 10px var(--shadow);
+    }
+
+    /* ---- 手選択ボタン ---- */
+    .hand-buttons {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .hand-buttons button {
+      width: 118px;
+      height: 118px;
+      border-radius: 28px;
+      border: 3px solid rgba(255, 255, 255, 0.85);
+      background: linear-gradient(145deg, #FFD6E0, #FFB7C5);
+      box-shadow: 0 6px 20px var(--shadow), inset 0 1px 0 rgba(255,255,255,0.7);
+      font-size: 2.6rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      font-family: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .hand-buttons button span {
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: var(--text);
+      margin-top: 4px;
+      letter-spacing: 0.05em;
+    }
+
+    .hand-buttons button:nth-child(2) {
+      background: linear-gradient(145deg, #C3F3E0, #B5EAD7);
+    }
+
+    .hand-buttons button:nth-child(3) {
+      background: linear-gradient(145deg, #D8DCFF, #C7CEEA);
+    }
+
+    .hand-buttons button:hover,
+    .hand-buttons button:active {
+      transform: translateY(-5px) scale(1.08);
+      box-shadow: 0 14px 30px var(--shadow);
+    }
+
+    .prompt-text {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: 0.05em;
+    }
+
+    /* ---- アニメーション画面 ---- */
+    .chant {
+      font-size: 2.2rem;
+      font-weight: 900;
+      color: var(--text);
+      letter-spacing: 0.08em;
+      animation: chant-pulse 0.55s ease-in-out infinite alternate;
+    }
+
+    .chant.pon {
+      animation: none;
+      color: var(--pink-d);
+      transform: scale(1.15);
+      transition: transform 0.2s ease;
+    }
+
+    @keyframes chant-pulse {
+      from { transform: scale(1); }
+      to   { transform: scale(1.12); color: var(--pink-d); }
+    }
+
+    .versus-row {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      margin-top: 8px;
+    }
+
+    .player-side,
+    .kokona-side {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .player-side p,
+    .kokona-side p {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .hand-display {
+      font-size: 4.2rem;
+      line-height: 1;
+      background: white;
+      border-radius: 50%;
+      width: 112px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 18px var(--shadow);
+      transition: all 0.2s ease;
+    }
+
+    .hand-display.shaking {
+      animation: hand-shake 0.38s ease-in-out infinite;
+    }
+
+    .hand-display.pop {
+      animation: hand-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes hand-shake {
+      0%,100% { transform: translateY(0) rotate(0deg); }
+      20%      { transform: translateY(-13px) rotate(-8deg); }
+      40%      { transform: translateY(4px) rotate(6deg); }
+      60%      { transform: translateY(-9px) rotate(-4deg); }
+      80%      { transform: translateY(3px) rotate(3deg); }
+    }
+
+    @keyframes hand-pop {
+      from { transform: scale(0.6); opacity: 0.4; }
+      to   { transform: scale(1);   opacity: 1; }
+    }
+
+    .vs-badge {
+      font-size: 1.5rem;
+      font-weight: 900;
+      color: var(--pink);
+      text-shadow: 0 2px 6px var(--shadow);
+    }
+
+    /* ---- 結果画面 ---- */
+    .result-label {
+      font-size: 2rem;
+      font-weight: 900;
+      padding: 10px 32px;
+      border-radius: 40px;
+      letter-spacing: 0.05em;
+      animation: label-bounce 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    .result-label.win {
+      background: #FFE8F0;
+      color: #C4547A;
+      border: 3px solid #FFB7C5;
+    }
+
+    .result-label.lose {
+      background: #E8ECFF;
+      color: #5062C4;
+      border: 3px solid #C7CEEA;
+    }
+
+    .result-label.draw {
+      background: #E0F7EE;
+      color: #2D8B60;
+      border: 3px solid #B5EAD7;
+    }
+
+    @keyframes label-bounce {
+      from { transform: scale(0.5) translateY(-20px); opacity: 0; }
+      to   { transform: scale(1)   translateY(0);     opacity: 1; }
+    }
+
+    #result-img {
+      width: 100%;
+      max-width: 360px;
+      border-radius: 22px;
+      object-fit: cover;
+      box-shadow: 0 10px 36px var(--shadow);
+      animation: img-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes img-pop {
+      from { transform: scale(0.65); opacity: 0; }
+      to   { transform: scale(1);    opacity: 1; }
+    }
+
+    .summary-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: white;
+      border-radius: 20px;
+      padding: 14px 24px;
+      box-shadow: 0 4px 16px var(--shadow);
+    }
+
+    .summary-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .summary-emoji {
+      font-size: 2.6rem;
+      line-height: 1;
+    }
+
+    .summary-text {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    #replay-btn {
+      margin-top: 4px;
+      padding: 16px 52px;
+      border-radius: 50px;
+      border: none;
+      background: linear-gradient(135deg, #FFB7C5, #FFDAC1);
+      color: white;
+      font-size: 1.25rem;
+      font-weight: 900;
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow: 0 6px 22px rgba(255, 150, 170, 0.45);
+      transition: transform 0.15s, box-shadow 0.15s;
+      letter-spacing: 0.06em;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    #replay-btn:hover,
+    #replay-btn:active {
+      transform: translateY(-4px) scale(1.06);
+      box-shadow: 0 12px 30px rgba(255, 150, 170, 0.55);
+    }
+
+    /* ---- ユーティリティ ---- */
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <!-- 背景デコレーション -->
+  <div class="bg-deco" aria-hidden="true">
+    <span>🌸</span>
+    <span>⭐</span>
+    <span>🌷</span>
+    <span>🍀</span>
+    <span>🌟</span>
+    <span>💮</span>
+    <span>🎀</span>
+    <span>✨</span>
+  </div>
+
+  <div id="app">
+
+    <!-- 画面1: 手を選ぶ -->
+    <section id="screen-choose">
+      <h1 class="app-title">
+        <span class="title-icon">👶</span>
+        ここなちゃんと<br>じゃんけん
+      </h1>
+      <p class="subtitle">ここなちゃんが まってるよ！</p>
+      <p class="prompt-text">てを えらんでね</p>
+      <div class="hand-buttons">
+        <button data-choice="rock">
+          ✊<span>グー</span>
+        </button>
+        <button data-choice="scissors">
+          ✌️<span>チョキ</span>
+        </button>
+        <button data-choice="paper">
+          🖐️<span>パー</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 画面2: じゃんけんアニメーション -->
+    <section id="screen-animate" hidden>
+      <p class="chant" id="chant-text">じゃんけん…</p>
+      <div class="versus-row">
+        <div class="player-side">
+          <div class="hand-display shaking" id="player-hand-anim">❓</div>
+          <p>あなた</p>
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="kokona-side">
+          <div class="hand-display shaking" id="kokona-hand-anim">❓</div>
+          <p>ここなちゃん</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 画面3: 結果 -->
+    <section id="screen-result" hidden>
+      <p class="result-label" id="result-label"></p>
+      <img id="result-img" src="" alt="">
+      <div class="summary-row">
+        <div class="summary-box">
+          <span class="summary-emoji" id="player-hand-result"></span>
+          <span class="summary-text">あなた</span>
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="summary-box">
+          <span class="summary-emoji" id="kokona-hand-result"></span>
+          <span class="summary-text">ここなちゃん</span>
+        </div>
+      </div>
+      <button id="replay-btn">もう一回！</button>
+    </section>
+
+  </div>
+
+  <script>
+    const HANDS = {
+      rock:     { emoji: '✊', label: 'グー' },
+      scissors: { emoji: '✌️', label: 'チョキ' },
+      paper:    { emoji: '🖐️', label: 'パー' }
+    };
+
+    const RESULTS = {
+      win:  { label: '🎉 かった！',  cls: 'win',  img: '①勝ち.jpg'  },
+      lose: { label: '😢 まけた…',  cls: 'lose', img: '②負け.jpg'  },
+      draw: { label: '🤝 あいこ！', cls: 'draw', img: '③あいこ.jpg' }
+    };
+
+    // 画像プリロード
+    Object.values(RESULTS).forEach(r => { new Image().src = r.img; });
+
+    function randomHand() {
+      const keys = Object.keys(HANDS);
+      return keys[Math.floor(Math.random() * keys.length)];
+    }
+
+    function getOutcome(player, kokona) {
+      if (player === kokona) return 'draw';
+      if (
+        (player === 'rock'     && kokona === 'scissors') ||
+        (player === 'scissors' && kokona === 'paper')    ||
+        (player === 'paper'    && kokona === 'rock')
+      ) return 'win';
+      return 'lose';
+    }
+
+    function showScreen(id) {
+      ['screen-choose', 'screen-animate', 'screen-result'].forEach(s => {
+        document.getElementById(s).hidden = (s !== id);
+      });
+    }
+
+    function startAnimation(playerChoice, kokonaChoice) {
+      showScreen('screen-animate');
+
+      const chant   = document.getElementById('chant-text');
+      const pHand   = document.getElementById('player-hand-anim');
+      const kHand   = document.getElementById('kokona-hand-anim');
+
+      // リセット
+      chant.textContent = 'じゃんけん…';
+      chant.classList.remove('pon');
+      pHand.textContent = '❓';
+      kHand.textContent = '❓';
+      pHand.classList.remove('pop');
+      kHand.classList.remove('pop');
+      pHand.classList.add('shaking');
+      kHand.classList.add('shaking');
+
+      // ぽん！
+      setTimeout(() => {
+        chant.textContent = 'ぽん！';
+        chant.classList.add('pon');
+        pHand.textContent = HANDS[playerChoice].emoji;
+        kHand.textContent = HANDS[kokonaChoice].emoji;
+        pHand.classList.remove('shaking');
+        kHand.classList.remove('shaking');
+        pHand.classList.add('pop');
+        kHand.classList.add('pop');
+      }, 1000);
+
+      // 結果へ
+      setTimeout(() => {
+        showResult(playerChoice, kokonaChoice);
+      }, 1900);
+    }
+
+    function showResult(playerChoice, kokonaChoice) {
+      const outcome = getOutcome(playerChoice, kokonaChoice);
+      const result  = RESULTS[outcome];
+
+      const labelEl = document.getElementById('result-label');
+      const imgEl   = document.getElementById('result-img');
+
+      // アニメーション再生のため一度クラスをリセット
+      labelEl.className = 'result-label';
+      imgEl.style.animation = 'none';
+      imgEl.offsetHeight; // リフロー強制
+
+      labelEl.textContent = result.label;
+      labelEl.className   = 'result-label ' + result.cls;
+
+      imgEl.src = result.img;
+      imgEl.alt = result.label;
+      imgEl.style.animation = '';
+
+      document.getElementById('player-hand-result').textContent = HANDS[playerChoice].emoji;
+      document.getElementById('kokona-hand-result').textContent = HANDS[kokonaChoice].emoji;
+
+      showScreen('screen-result');
+    }
+
+    // 手選択ボタン
+    document.querySelectorAll('.hand-buttons button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const playerChoice = btn.dataset.choice;
+        const kokonaChoice = randomHand();
+        startAnimation(playerChoice, kokonaChoice);
+      });
+    });
+
+    // もう一回ボタン
+    document.getElementById('replay-btn').addEventListener('click', () => {
+      showScreen('screen-choose');
+    });
+  </script>
+</body>
+</html>
